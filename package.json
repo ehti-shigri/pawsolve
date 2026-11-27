@@ -1,0 +1,21 @@
+{
+  "name": "pawsolve",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "postinstall": "pagefind"
+  },
+  "dependencies": {
+    "astro": "latest",
+    "@astrojs/tailwind": "latest",
+    "@astrojs/react": "latest",
+    "tailwindcss": "latest",
+    "postcss": "latest",
+    "autoprefixer": "latest",
+    "pagefind": "latest"
+  },
+  "devDependencies": {}
+}
