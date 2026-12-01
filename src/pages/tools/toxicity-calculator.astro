@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../config/site';
+---
+
+<BaseLayout title={`Pet Toxicity Calculator – ${SITE_CONFIG.brandName}`} description="Educational pet toxicity triage tool for dogs and cats. Not a veterinary diagnosis.">
+  <nav aria-label="Breadcrumb" class="text-sm text-gray-500 dark:text-gray-400 mb-3">
+    <a href="/" class="hover:underline">Home</a> / <a href="/tools" class="hover:underline">Tools</a> / <span>Pet Toxicity Calculator</span>
+  </nav>
+
+  <h1 class="text-3xl md:text-4xl font-extrabold mb-3">Pet Toxicity Calculator</h1>
+  <p class="text-gray-600 dark:text-gray-300 mb-6 max-w-2xl">
+    Educational triage aid for common household exposures. <strong>This is not a veterinary diagnosis</strong> and cannot confirm that your pet is safe.
+  </p>
+
+  <div class="rounded-2xl bg-[#FDF2F0] dark:bg-[#331D1A] border border-[#F3C8C2] dark:border-[#5C312B] p-4 mb-6 text-sm">
+    <strong>Emergency Contacts:</strong>
+    <span class="block mt-1">🇺🇸 US: Call your emergency vet or ASPCA Animal Poison Control at <strong>(888) 426-4435</strong> (consultation fee may apply).</span>
+    <span class="block mt-1">🇬🇧 UK: Call your local vet or out-of-hours veterinary service immediately (they can consult the UK Veterinary Poisons Information Service / VPIS).</span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <form id="toxicity-form" class="lg:col-span-6 rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-6 space-y-4" novalidate>
+      <div>
+        <label for="tox-pet" class="block text-sm font-semibold mb-1">Pet Species</label>
+        <select id="tox-pet" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]">
+          <option value="dog">🐶 Dog</option>
+          <option value="cat">🐱 Cat</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="tox-weight" class="block text-sm font-semibold mb-1">Body Weight</label>
+          <input id="tox-weight" type="number" min="0.5" max="150" step="0.1" value="15" required class="w-full px-3 py-2.5 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]" />
+        </div>
+        <div>
+          <label for="tox-unit" class="block text-sm font-semibold mb-1">Unit</label>
+          <select id="tox-unit" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]">
+            <option value="lbs">Pounds (lbs)</option>
+            <option value="kg">Kilograms (kg)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="tox-substance" class="block text-sm font-semibold mb-1">Substance</label>
+        <select id="tox-substance" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]">
+          <option value="dark-chocolate">Dark Chocolate (varies widely by % cocoa)</option>
+          <option value="milk-chocolate">Milk Chocolate</option>
+          <option value="grapes-raisins">Grapes / Raisins / Sultanas / Currants</option>
+          <option value="xylitol">Xylitol (Birch Sugar / Sugar-Free Gum/Foods)</option>
+          <option value="ibuprofen">Ibuprofen (Human NSAID)</option>
+        </select>
+      </div>
+
+      <p id="tox-error" class="hidden text-sm text-[#A83223] dark:text-[#F49B8E] font-semibold" role="alert"></p>
+
+      <button type="submit" class="w-full px-5 py-3 rounded-xl bg-[#C94A38] hover:bg-[#B03D2D] text-white font-bold transition">
+        Check Risk Guidance
+      </button>
+    </form>
+
+    <div id="tox-output" class="lg:col-span-6 rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-6" aria-live="polite">
+      <h2 class="text-xl font-bold mb-2">Triage Guidance</h2>
+      <p class="text-sm text-gray-600 dark:text-gray-300">
+        Select your pet's species, weight, and the substance to view risk considerations and immediate next steps.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const form = document.getElementById('toxicity-form');
+    const errorEl = document.getElementById('tox-error');
+    const outputEl = document.getElementById('tox-output');
+
+    const PROFILES = {
+      'dark-chocolate': {
+        title: 'Dark Chocolate (Theobromine & Caffeine)',
+        risk: 'High to Severe Risk — Urgent Veterinary Contact Recommended',
+        summary: 'Dark chocolate and baking chocolate contain much higher concentrations of methylxanthines (theobromine and caffeine) than milk chocolate, and cocoa percentages vary widely by brand.',
+        steps: [
+          'Save the wrapper or ingredients list to check the exact cocoa percentage and weight.',
+          'Note roughly when your pet ate it and whether it also contained raisins, macadamia nuts, or xylitol.',
+          'Contact your veterinarian, emergency clinic, or poison control right away with your pet’s weight.',
+          'Do NOT attempt to induce vomiting at home unless a veterinarian explicitly instructs you to.',
+        ],
+      },
+      'milk-chocolate': {
+        title: 'Milk Chocolate (Theobromine & Caffeine)',
+        risk: 'Moderate to High Risk — Contact a Veterinarian Promptly',
+        summary: 'While milk chocolate has less theobromine per ounce than dark chocolate, toxicity still depends on the exact amount eaten, your pet’s weight, individual sensitivity, and hidden ingredients (like raisins or xylitol).',
+        steps: [
+          'Check the packaging for total weight eaten and any other toxic ingredients (raisins, nuts, xylitol).',
+          'Call your veterinarian or animal poison control for an individualized risk assessment—never assume a small pet is safe without checking.',
+          'Do NOT induce vomiting at home unless directed by a veterinary professional.',
+        ],
+      },
+      'grapes-raisins': {
+        title: 'Grapes, Raisins, Sultanas & Currants',
+        risk: 'Unpredictable & Potentially Life-Threatening — Emergency Vet Contact',
+        summary: 'Grapes and dried vine fruits can cause acute kidney injury in dogs (and potentially cats). Because individual susceptibility is unpredictable, there is no universally "safe" threshold.',
+        steps: [
+          'Contact an emergency vet or poison control immediately—even a small amount can be serious.',
+          'Note the approximate number of grapes/raisins and time of ingestion.',
+          'Do NOT wait for symptoms like vomiting or lethargy to appear, and do NOT induce vomiting without veterinary instruction.',
+        ],
+      },
+      'xylitol': {
+        title: 'Xylitol (Birch Sugar)',
+        risk: 'CRITICAL EMERGENCY — Immediate Veterinary Care Required',
+        summary: 'In dogs, xylitol can cause rapid, life-threatening drops in blood sugar (hypoglycemia) within 15–60 minutes and acute liver injury. Cats should also be evaluated immediately if exposed.',
+        steps: [
+          'Take your pet and the product packaging to an emergency vet immediately.',
+          'Call ahead so the clinic can prepare blood glucose monitoring and supportive care.',
+          'Do NOT give home remedies or induce vomiting unless a vet tells you to.',
+        ],
+      },
+      'ibuprofen': {
+        title: 'Ibuprofen (Human NSAID)',
+        risk: 'CRITICAL EMERGENCY — Immediate Veterinary Care Required',
+        summary: 'Human NSAIDs like ibuprofen have a narrow margin of safety in dogs and are especially dangerous in cats, risking severe stomach ulcers, kidney failure, and neurological signs.',
+        steps: [
+          'Contact an emergency veterinarian or poison control immediately.',
+          'Have the pill strength (mg per tablet) and maximum number of missing tablets ready.',
+          'Never give human pain medications to pets and do not induce vomiting without veterinary direction.',
+        ],
+      },
+    };
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pet = document.getElementById('tox-pet').value;
+      const weight = parseFloat(document.getElementById('tox-weight').value);
+      const unit = document.getElementById('tox-unit').value;
+      const substance = document.getElementById('tox-substance').value;
+
+      if (!Number.isFinite(weight) || weight <= 0 || weight > 200) {
+        errorEl.textContent = 'Please enter a valid body weight greater than 0.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      errorEl.classList.add('hidden');
+
+      const kg = unit === 'lbs' ? weight * 0.453592 : weight;
+      const lbs = unit === 'kg' ? weight * 2.20462 : weight;
+      const info = PROFILES[substance];
+
+      outputEl.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-3 rounded-xl bg-[#FDF2F0] dark:bg-[#331D1A] border border-[#F3C8C2] dark:border-[#5C312B]">
+            <p class="text-xs font-bold uppercase tracking-wide text-[#A83223] dark:text-[#F49B8E]">${info.risk}</p>
+            <h2 class="text-xl font-bold mt-1">${info.title}</h2>
+            <p class="text-xs text-gray-600 dark:text-gray-300 mt-1">
+              Pet: ${pet === 'dog' ? 'Dog' : 'Cat'} · ${lbs.toFixed(1)} lbs (${kg.toFixed(1)} kg)
+            </p>
+          </div>
+          <p class="text-sm text-gray-700 dark:text-gray-300">${info.summary}</p>
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wide mb-2">Immediate Action Steps</h3>
+            <ul class="list-disc pl-5 text-sm space-y-1.5 text-gray-700 dark:text-gray-300">
+              ${info.steps.map((s) => `<li>${s}</li>`).join('')}
+            </ul>
+          </div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 border-t border-[#E2E8E0] dark:border-[#2E3C35] pt-3">
+            <strong>Educational Triage Tool Only:</strong> Toxicity depends on exact concentration, amount consumed, time since exposure, and your pet’s health history. Never assume your pet is safe based on an online calculator.
+          </p>
+        </div>
+      `;
+    });
+  })();
+</script>

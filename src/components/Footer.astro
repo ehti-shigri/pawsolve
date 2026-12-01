@@ -12,20 +12,20 @@ import { SITE_CONFIG } from '../config/site';
     <div>
       <p class="font-semibold mb-2">Categories</p>
       <ul class="space-y-1 text-gray-600 dark:text-gray-400">
-        <li><a href="/category/health" class="hover:underline">Health</a></li>
-        <li><a href="/category/behavior" class="hover:underline">Behavior</a></li>
-        <li><a href="/category/training" class="hover:underline">Training</a></li>
-        <li><a href="/category/nutrition" class="hover:underline">Nutrition</a></li>
-        <li><a href="/category/emergency-first-aid" class="hover:underline">Emergency &amp; First Aid</a></li>
+        {SITE_CONFIG.primaryCategories.map((cat) => (
+          <li><a href={`/category/${cat.slug}`} class="hover:underline">{cat.label}</a></li>
+        ))}
       </ul>
     </div>
 
     <div>
-      <p class="font-semibold mb-2">Free Tools</p>
+      <p class="font-semibold mb-2">Interactive Tools</p>
       <ul class="space-y-1 text-gray-600 dark:text-gray-400">
-        <li><a href="/tools/can-my-pet-eat" class="hover:underline">Can my dog/cat eat X?</a></li>
+        <li><a href="/tools/toxicity-calculator" class="hover:underline">Pet Toxicity Calculator</a></li>
+        <li><a href="/tools/daily-food-calculator" class="hover:underline">Daily Calorie &amp; Feeding Calculator</a></li>
+        <li><a href="/tools/quality-of-life" class="hover:underline">Quality of Life (HHHHHMM)</a></li>
+        <li><a href="/tools/can-my-pet-eat" class="hover:underline">Can My Dog/Cat Eat X?</a></li>
         <li><a href="/tools/pet-age-calculator" class="hover:underline">Pet Age Calculator</a></li>
-        <li><a href="/tools/daily-food-calculator" class="hover:underline">Daily Food Calculator</a></li>
       </ul>
     </div>
 
@@ -43,7 +43,7 @@ import { SITE_CONFIG } from '../config/site';
       </ul>
     </div>
   </div>
-  <div class="border-t border-[#E2E8E0] dark:border-[#2E3C35] py-4 text-center text-xs text-gray-500 dark:text-gray-400">
-    © {new Date().getFullYear()} {SITE_CONFIG.brandName}. General pet care information, not a substitute for veterinary advice.
+  <div class="border-t border-[#E2E8E0] dark:border-[#2E3C35] py-4 px-4 text-center text-xs text-gray-500 dark:text-gray-400">
+    © {new Date().getFullYear()} {SITE_CONFIG.brandName}. Educational pet health information for US &amp; UK owners—not a substitute for professional veterinary advice.
   </div>
 </footer>

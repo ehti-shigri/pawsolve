@@ -3,21 +3,23 @@ import { SITE_CONFIG } from '../config/site';
 ---
 
 <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 dark:bg-[#18201C]/95 backdrop-blur border-b border-[#E2E8E0] dark:border-[#2E3C35]">
-  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-    <a href="/" class="flex items-center gap-2 text-2xl font-extrabold text-[#3B6447] dark:text-[#8FB89B]">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <a href="/" class="flex items-center gap-2 text-2xl font-extrabold text-[#3B6447] dark:text-[#8FB89B] shrink-0">
       <span aria-hidden="true">🐾</span>
       <span>{SITE_CONFIG.brandName}</span>
     </a>
 
-    <nav class="hidden md:flex items-center gap-5 text-sm font-medium">
-      <a href="/category/health" class="hover:text-[#4A7C59] transition">Health</a>
-      <a href="/category/behavior" class="hover:text-[#4A7C59] transition">Behavior</a>
-      <a href="/category/nutrition" class="hover:text-[#4A7C59] transition">Nutrition</a>
-      <a href="/tools" class="hover:text-[#4A7C59] transition">Tools</a>
-      <a href="/about" class="hover:text-[#4A7C59] transition">About</a>
+    <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-5 text-sm font-medium">
+      {SITE_CONFIG.primaryCategories.map((cat) => (
+        <a href={`/category/${cat.slug}`} class="hover:text-[#4A7C59] dark:hover:text-[#9BC4A6] transition whitespace-nowrap">
+          {cat.label}
+        </a>
+      ))}
+      <a href="/tools" class="hover:text-[#4A7C59] dark:hover:text-[#9BC4A6] transition whitespace-nowrap">Tools</a>
+      <a href="/about" class="hover:text-[#4A7C59] dark:hover:text-[#9BC4A6] transition whitespace-nowrap">About</a>
     </nav>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 shrink-0">
       <button
         id="theme-toggle"
         type="button"
@@ -27,13 +29,34 @@ import { SITE_CONFIG } from '../config/site';
         🌓
       </button>
       <a
-        href="/category/emergency-first-aid"
-        class="px-3.5 py-2 rounded-xl bg-[#C94A38] hover:bg-[#B03D2D] text-white text-sm font-bold shadow-sm transition"
+        href="/category/emergency"
+        class="px-3.5 py-2 rounded-xl bg-[#C94A38] hover:bg-[#B03D2D] text-white text-sm font-bold shadow-sm transition whitespace-nowrap"
       >
         🚨 Emergency
       </a>
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        class="lg:hidden p-2 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] hover:bg-[#EAEFEA] dark:hover:bg-[#24302A] transition text-sm"
+      >
+        ☰
+      </button>
     </div>
   </div>
+
+  <nav id="mobile-menu" aria-label="Mobile navigation" class="hidden lg:hidden border-t border-[#E2E8E0] dark:border-[#2E3C35] bg-[#FAF8F5] dark:bg-[#18201C] px-4 py-3">
+    <div class="grid grid-cols-2 gap-2 text-sm font-medium">
+      {SITE_CONFIG.primaryCategories.map((cat) => (
+        <a href={`/category/${cat.slug}`} class="px-3 py-2 rounded-xl hover:bg-[#EAEFEA] dark:hover:bg-[#24302A]">
+          {cat.label}
+        </a>
+      ))}
+      <a href="/tools" class="px-3 py-2 rounded-xl hover:bg-[#EAEFEA] dark:hover:bg-[#24302A]">Tools</a>
+      <a href="/about" class="px-3 py-2 rounded-xl hover:bg-[#EAEFEA] dark:hover:bg-[#24302A]">About</a>
+    </div>
+  </nav>
 </header>
 
 <script is:inline>
@@ -41,5 +64,12 @@ import { SITE_CONFIG } from '../config/site';
     const root = document.documentElement;
     const isDark = root.classList.toggle('dark');
     localStorage.setItem('pawsolve_theme', isDark ? 'dark' : 'light');
+  });
+
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  menuBtn?.addEventListener('click', () => {
+    const isHidden = mobileMenu?.classList.toggle('hidden');
+    menuBtn.setAttribute('aria-expanded', String(!isHidden));
   });
 </script>
