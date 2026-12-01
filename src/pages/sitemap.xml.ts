@@ -4,7 +4,7 @@ import { SITE_CONFIG } from '../config/site';
 export async function GET() {
   const articles = await getCollection('articles');
   const staticPages = [
-    '',
+    '/',
     '/about',
     '/contact',
     '/tools',

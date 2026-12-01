@@ -14,10 +14,13 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
+const normalizedPath = Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/+$/, '');
+const defaultCanonical = new URL(normalizedPath, SITE_CONFIG.siteUrl).toString();
+
 const {
   title = `${SITE_CONFIG.brandName} – Practical Pet Health, Medication & Behavior Platform`,
   description = SITE_CONFIG.tagline,
-  canonical = new URL(Astro.url.pathname, SITE_CONFIG.siteUrl).toString(),
+  canonical = defaultCanonical,
   ogType = 'website',
   noindex = false,
   jsonLd,
@@ -34,6 +37,7 @@ const robotsContent = noindex ? 'noindex, follow' : 'index, follow';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="google-site-verification" content="zPTccxLLCTHuytcMUKBJItcNh6VL9oufUdWaiIXzb24" />
     <meta name="robots" content={robotsContent} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="en-US" href={canonical} />
