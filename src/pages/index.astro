@@ -4,10 +4,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SearchBar from '../components/SearchBar.astro';
 import EmergencyBanner from '../components/EmergencyBanner.astro';
 import { SITE_CONFIG } from '../config/site';
+import { formatPetLabel, getCategoryLabel } from '../lib/articles';
 
 const articles = await getCollection('articles');
 const sorted = [...articles].sort(
-  (a, b) => new Date(b.data.updatedAt).getTime() - new Date(a.data.updatedAt).getTime()
+  (a, b) => new Date(b.data.lastUpdated).getTime() - new Date(a.data.lastUpdated).getTime()
 );
 ---
 
@@ -17,69 +18,209 @@ const sorted = [...articles].sort(
   <section class="text-center py-8 md:py-12 rounded-3xl bg-[#F0ECE4] dark:bg-[#202A25] px-6 mb-10 border border-[#E2E8E0] dark:border-[#2E3C35]">
     <h1 class="text-3xl md:text-5xl font-extrabold mb-3">What's your pet's problem?</h1>
     <p class="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto mb-6">
-      Calm, vet-informed step-by-step guides for dog and cat owners in the US &amp; UK.
+      Calm, evidence-informed veterinary health, medication, behavior, and nutrition guides for dog and cat owners in the US &amp; UK.
     </p>
-    <SearchBar />
 
-    <div class="mt-6 inline-flex rounded-xl bg-white dark:bg-[#18201C] p-1 border border-[#DCE3DA] dark:border-[#34423B]" role="group" aria-label="Filter by pet">
-      <button data-pet-filter="all" class="pet-toggle px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#4A7C59] text-white">All Pets</button>
-      <button data-pet-filter="dog" class="pet-toggle px-4 py-1.5 rounded-lg text-sm font-semibold">🐶 Dogs</button>
-      <button data-pet-filter="cat" class="pet-toggle px-4 py-1.5 rounded-lg text-sm font-semibold">🐱 Cats</button>
+    <!-- Simultaneous Client Filter + Instant Search -->
+    <div class="max-w-2xl mx-auto mb-5">
+      <label for="instant-filter-input" class="sr-only">Filter guides by symptom, medication, breed, or keyword</label>
+      <input
+        id="instant-filter-input"
+        type="search"
+        placeholder="Filter guides (e.g. Apoquel, xylitol, diarrhea, diarrhoea, French Bulldog, litter box)..."
+        class="w-full px-4 py-3 rounded-2xl border border-[#DCE3DA] dark:border-[#34423B] bg-white dark:bg-[#18201C] text-base shadow-sm"
+      />
     </div>
-  </section>
 
-  <section class="mb-12">
-    <h2 class="text-2xl font-bold mb-4">12 Popular Problems</h2>
-    <div id="problem-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      {sorted.slice(0, 12).map((article) => (
-        <a
-          href={`/articles/${article.id}`}
-          data-pet={article.data.pet}
-          class="problem-card block rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition"
+    <!-- Pet Filter -->
+    <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
+      <div class="inline-flex rounded-xl bg-white dark:bg-[#18201C] p-1 border border-[#DCE3DA] dark:border-[#34423B]" role="group" aria-label="Filter by pet">
+        <button data-pet-filter="all" class="pet-toggle px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#4A7C59] text-white">All Pets</button>
+        <button data-pet-filter="dog" class="pet-toggle px-4 py-1.5 rounded-lg text-sm font-semibold">🐶 Dogs</button>
+        <button data-pet-filter="cat" class="pet-toggle px-4 py-1.5 rounded-lg text-sm font-semibold">🐱 Cats</button>
+      </div>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filter by category">
+      <button data-cat-filter="all" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#3B6447] text-white">
+        All Categories
+      </button>
+      {SITE_CONFIG.primaryCategories.map((cat) => (
+        <button
+          data-cat-filter={cat.slug}
+          class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#18201C] border border-[#DCE3DA] dark:border-[#34423B] hover:bg-[#E8EFE6] dark:hover:bg-[#24302A]"
         >
-          <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wide mb-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-[#E8EFE6] dark:bg-[#2C3A32] text-[#3B6447] dark:text-[#9BC4A6]">
-              {article.data.pet === 'dog' ? '🐶 Dog' : '🐱 Cat'} · {article.data.category}
-            </span>
-          </div>
-          <h3 class="text-lg font-bold mb-1.5">{article.data.title}</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2">{article.data.description}</p>
-        </a>
+          {cat.label}
+        </button>
       ))}
     </div>
+
+    <!-- Full-text Pagefind Search -->
+    <details class="mt-5 max-w-2xl mx-auto text-left">
+      <summary class="text-xs font-semibold text-gray-500 dark:text-gray-400 cursor-pointer text-center hover:underline">
+        Deep full-text article search (Pagefind)
+      </summary>
+      <div class="mt-3">
+        <SearchBar />
+      </div>
+    </details>
   </section>
 
   <section class="mb-12">
-    <h2 class="text-2xl font-bold mb-4">Free Pet Care Tools</h2>
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-2xl font-bold">Pet Health, Medication &amp; Behavior Guides</h2>
+      <span id="results-count" class="text-sm text-gray-500 dark:text-gray-400">{sorted.length} guides</span>
+    </div>
+
+    <div id="problem-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {sorted.map((article) => {
+        const searchBlob = [
+          article.data.title,
+          article.id,
+          article.data.category,
+          article.data.petType,
+          article.data.excerpt,
+          ...article.data.tags,
+          ...article.data.searchTerms,
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return (
+          <a
+            href={`/articles/${article.id}`}
+            data-pet={article.data.petType}
+            data-category={article.data.category}
+            data-search={searchBlob}
+            class="problem-card block rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition"
+          >
+            <div class="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wide mb-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#E8EFE6] dark:bg-[#2C3A32] text-[#3B6447] dark:text-[#9BC4A6]">
+                {formatPetLabel(article.data.petType)} · {getCategoryLabel(article.data.category)}
+              </span>
+              {article.data.urgencyLevel === 'emergency' && (
+                <span class="px-2 py-0.5 rounded-full bg-[#FDF2F0] dark:bg-[#331D1A] text-[#A83223] dark:text-[#F49B8E]">
+                  Urgent
+                </span>
+              )}
+            </div>
+            <h3 class="text-lg font-bold mb-1.5">{article.data.title}</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2">{article.data.excerpt}</p>
+          </a>
+        );
+      })}
+    </div>
+
+    <div id="no-results" class="hidden rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-8 text-center mt-4">
+      <p class="font-semibold mb-2">No matching guides found for that combination.</p>
+      <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Try clearing a filter or switching back to All Pets.</p>
+      <button id="reset-filters-btn" class="px-4 py-2 rounded-xl bg-[#4A7C59] text-white text-sm font-semibold">
+        Reset Filters
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="text-2xl font-bold mb-4">Interactive Pet Care Tools</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-      <a href="/tools/can-my-pet-eat" class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition">
-        <h3 class="text-lg font-bold mb-1">🍎 Can My Dog/Cat Eat X?</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-300">Instant safety checker for 30 common human foods.</p>
-      </a>
-      <a href="/tools/pet-age-calculator" class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition">
-        <h3 class="text-lg font-bold mb-1">🎂 Pet Age Calculator</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-300">Convert dog and cat years into human-equivalent age.</p>
+      <a href="/tools/toxicity-calculator" class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition">
+        <h3 class="text-lg font-bold mb-1">⚠️ Pet Toxicity Calculator</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-300">Educational triage for chocolate, grapes/raisins, xylitol, and ibuprofen.</p>
       </a>
       <a href="/tools/daily-food-calculator" class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition">
-        <h3 class="text-lg font-bold mb-1">🥣 Daily Food Calculator</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-300">Estimate daily calorie needs by weight and activity.</p>
+        <h3 class="text-lg font-bold mb-1">🥣 Daily Calorie &amp; Feeding Calculator</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-300">Veterinary RER &amp; DER estimates with optional cup/can/gram food math.</p>
+      </a>
+      <a href="/tools/quality-of-life" class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition">
+        <h3 class="text-lg font-bold mb-1">💚 Quality of Life Assessment</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-300">HHHHHMM 7-factor discussion aid to review with your veterinarian.</p>
       </a>
     </div>
   </section>
 </BaseLayout>
 
 <script is:inline>
-  document.querySelectorAll('.pet-toggle').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.getAttribute('data-pet-filter');
-      document.querySelectorAll('.pet-toggle').forEach((b) => {
-        b.classList.remove('bg-[#4A7C59]', 'text-white');
+  (function () {
+    let activePet = 'all';
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    const input = document.getElementById('instant-filter-input');
+    const cards = Array.from(document.querySelectorAll('.problem-card'));
+    const countEl = document.getElementById('results-count');
+    const emptyEl = document.getElementById('no-results');
+
+    function applyFilters() {
+      const terms = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const pet = card.getAttribute('data-pet') || 'both';
+        const cat = card.getAttribute('data-category') || '';
+        const blob = card.getAttribute('data-search') || '';
+
+        const matchesPet =
+          activePet === 'all' || pet === activePet || pet === 'both';
+        const matchesCat =
+          activeCategory === 'all' || cat === activeCategory;
+        const matchesSearch =
+          terms.length === 0 || terms.every((t) => blob.includes(t));
+
+        const show = matchesPet && matchesCat && matchesSearch;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
       });
-      btn.classList.add('bg-[#4A7C59]', 'text-white');
-      document.querySelectorAll('.problem-card').forEach((card) => {
-        const pet = card.getAttribute('data-pet');
-        card.classList.toggle('hidden', filter !== 'all' && pet !== filter);
+
+      if (countEl) countEl.textContent = `${visibleCount} ${visibleCount === 1 ? 'guide' : 'guides'}`;
+      if (emptyEl) emptyEl.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    document.querySelectorAll('.pet-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activePet = btn.getAttribute('data-pet-filter') || 'all';
+        document.querySelectorAll('.pet-toggle').forEach((b) => b.classList.remove('bg-[#4A7C59]', 'text-white'));
+        btn.classList.add('bg-[#4A7C59]', 'text-white');
+        applyFilters();
       });
     });
-  });
+
+    document.querySelectorAll('.cat-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.getAttribute('data-cat-filter') || 'all';
+        document.querySelectorAll('.cat-filter-btn').forEach((b) => {
+          b.classList.remove('bg-[#3B6447]', 'text-white');
+          b.classList.add('bg-white', 'dark:bg-[#18201C]');
+        });
+        btn.classList.remove('bg-white', 'dark:bg-[#18201C]');
+        btn.classList.add('bg-[#3B6447]', 'text-white');
+        applyFilters();
+      });
+    });
+
+    input?.addEventListener('input', (e) => {
+      searchQuery = e.target.value || '';
+      applyFilters();
+    });
+
+    document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
+      activePet = 'all';
+      activeCategory = 'all';
+      searchQuery = '';
+      if (input) input.value = '';
+      document.querySelectorAll('.pet-toggle').forEach((b) => {
+        const isAll = b.getAttribute('data-pet-filter') === 'all';
+        b.classList.toggle('bg-[#4A7C59]', isAll);
+        b.classList.toggle('text-white', isAll);
+      });
+      document.querySelectorAll('.cat-filter-btn').forEach((b) => {
+        const isAll = b.getAttribute('data-cat-filter') === 'all';
+        b.classList.toggle('bg-[#3B6447]', isAll);
+        b.classList.toggle('text-white', isAll);
+        b.classList.toggle('bg-white', !isAll);
+        b.classList.toggle('dark:bg-[#18201C]', !isAll);
+      });
+      applyFilters();
+    });
+  })();
 </script>

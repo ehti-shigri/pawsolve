@@ -3,36 +3,181 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_CONFIG } from '../../config/site';
 ---
 
-<BaseLayout title={`Daily Food Calculator – ${SITE_CONFIG.brandName}`}>
-  <h1 class="text-3xl md:text-4xl font-extrabold mb-3">Daily Food Calculator</h1>
-  <p class="text-gray-600 dark:text-gray-300 mb-6">Estimate daily calorie needs (RER × activity factor) for adult dogs and cats.</p>
+<BaseLayout title={`Daily Calorie & Feeding Calculator – ${SITE_CONFIG.brandName}`} description="Calculate veterinary RER and DER daily calorie estimates for dogs and cats, with optional cup, gram, or can feeding math.">
+  <nav aria-label="Breadcrumb" class="text-sm text-gray-500 dark:text-gray-400 mb-3">
+    <a href="/" class="hover:underline">Home</a> / <a href="/tools" class="hover:underline">Tools</a> / <span>Daily Calorie &amp; Feeding Calculator</span>
+  </nav>
 
-  <div class="max-w-lg rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-6 space-y-4">
-    <div>
-      <label class="block text-sm font-semibold mb-1">Pet Type</label>
-      <select id="food-pet" class="w-full px-3 py-2 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]">
-        <option value="dog">🐶 Dog</option>
-        <option value="cat">🐱 Cat</option>
-      </select>
+  <h1 class="text-3xl md:text-4xl font-extrabold mb-3">Daily Calorie &amp; Feeding Calculator</h1>
+  <p class="text-gray-600 dark:text-gray-300 mb-6 max-w-2xl">
+    Uses recognized veterinary formulas (<code>RER = 70 × weight_kg^0.75</code> and <code>DER = RER × life-stage factor</code>). These are starting estimates, not individualized prescriptions.
+  </p>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <form id="calorie-form" class="lg:col-span-6 rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-6 space-y-4" novalidate>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="cal-pet" class="block text-sm font-semibold mb-1">Pet Species</label>
+          <select id="cal-pet" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]">
+            <option value="dog">🐶 Dog</option>
+            <option value="cat">🐱 Cat</option>
+          </select>
+        </div>
+        <div>
+          <label for="cal-neuter" class="block text-sm font-semibold mb-1">Neuter Status</label>
+          <select id="cal-neuter" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]">
+            <option value="neutered">Neutered / Spayed</option>
+            <option value="intact">Intact</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="cal-weight" class="block text-sm font-semibold mb-1">Body Weight</label>
+          <input id="cal-weight" type="number" min="0.5" max="150" step="0.1" value="10" required class="w-full px-3 py-2.5 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]" />
+        </div>
+        <div>
+          <label for="cal-unit" class="block text-sm font-semibold mb-1">Unit</label>
+          <select id="cal-unit" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]">
+            <option value="kg">Kilograms (kg)</option>
+            <option value="lbs">Pounds (lbs)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="cal-stage" class="block text-sm font-semibold mb-1">Life Stage</label>
+          <select id="cal-stage" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]">
+            <option value="adult">Adult</option>
+            <option value="young">Puppy / Kitten</option>
+            <option value="senior">Senior</option>
+          </select>
+        </div>
+        <div>
+          <label for="cal-activity" class="block text-sm font-semibold mb-1">Activity Level</label>
+          <select id="cal-activity" class="w-full px-3 py-2.5 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]">
+            <option value="moderate">Moderate / Typical</option>
+            <option value="low">Low / Indoor / Weight-Prone</option>
+            <option value="high">High / Very Active</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-[#E2E8E0] dark:border-[#2E3C35]">
+        <p class="text-sm font-semibold mb-2">Optional: Food Energy Density (from your pet food label)</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cal-density" class="block text-xs font-medium mb-1">Energy Value</label>
+            <input id="cal-density" type="number" min="0" step="1" placeholder="e.g. 360" class="w-full px-3 py-2 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]" />
+          </div>
+          <div>
+            <label for="cal-density-unit" class="block text-xs font-medium mb-1">Density Unit</label>
+            <select id="cal-density-unit" class="w-full px-3 py-2 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]">
+              <option value="kcal_cup">kcal / cup</option>
+              <option value="kcal_kg">kcal / kg</option>
+              <option value="kcal_can">kcal / can</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <p id="cal-error" class="hidden text-sm text-[#A83223] dark:text-[#F49B8E] font-semibold" role="alert"></p>
+
+      <button type="submit" class="w-full px-5 py-3 rounded-xl bg-[#4A7C59] hover:bg-[#3B6447] text-white font-bold transition">
+        Calculate Daily Calories
+      </button>
+    </form>
+
+    <div id="cal-output" class="lg:col-span-6 rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-6" aria-live="polite">
+      <h2 class="text-xl font-bold mb-2">Estimated Energy Needs</h2>
+      <p class="text-sm text-gray-600 dark:text-gray-300">
+        Enter your pet's details to calculate Resting Energy Requirement (RER) and Daily Energy Requirement (DER).
+      </p>
     </div>
-    <div>
-      <label class="block text-sm font-semibold mb-1">Weight (kg)</label>
-      <input id="food-weight" type="number" min="1" max="90" step="0.5" value="10" class="w-full px-3 py-2 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]" />
-    </div>
-    <button id="calc-food-btn" class="px-5 py-2.5 rounded-xl bg-[#4A7C59] text-white font-semibold hover:bg-[#3B6447] transition">
-      Calculate Calories
-    </button>
-    <p id="food-result" class="text-lg font-bold text-[#3B6447] dark:text-[#9BC4A6]"></p>
   </div>
 </BaseLayout>
 
 <script is:inline>
-  document.getElementById('calc-food-btn')?.addEventListener('click', () => {
-    const pet = document.getElementById('food-pet').value;
-    const kg = parseFloat(document.getElementById('food-weight').value) || 0;
-    const rer = 70 * Math.pow(kg, 0.75);
-    const factor = pet === 'dog' ? 1.6 : 1.2;
-    const kcal = Math.round(rer * factor);
-    document.getElementById('food-result').textContent = `Estimated daily need: ~${kcal} kcal/day (ask your vet for exact portions).`;
-  });
+  (function () {
+    const form = document.getElementById('calorie-form');
+    const errorEl = document.getElementById('cal-error');
+    const outputEl = document.getElementById('cal-output');
+
+    function getFactor(pet, stage, neuter, activity) {
+      if (stage === 'young') return pet === 'dog' ? 2.2 : 2.5;
+      if (pet === 'cat') {
+        if (activity === 'low') return 1.0;
+        if (activity === 'high') return 1.4;
+        return neuter === 'neutered' ? 1.2 : 1.4;
+      }
+      // Dog adult / senior
+      if (activity === 'low') return 1.2;
+      if (activity === 'high') return 2.0;
+      if (stage === 'senior') return neuter === 'neutered' ? 1.4 : 1.6;
+      return neuter === 'neutered' ? 1.6 : 1.8;
+    }
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pet = document.getElementById('cal-pet').value;
+      const neuter = document.getElementById('cal-neuter').value;
+      const weight = parseFloat(document.getElementById('cal-weight').value);
+      const unit = document.getElementById('cal-unit').value;
+      const stage = document.getElementById('cal-stage').value;
+      const activity = document.getElementById('cal-activity').value;
+      const densityVal = parseFloat(document.getElementById('cal-density').value);
+      const densityUnit = document.getElementById('cal-density-unit').value;
+
+      if (!Number.isFinite(weight) || weight <= 0 || weight > 200) {
+        errorEl.textContent = 'Please enter a valid weight greater than 0.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      errorEl.classList.add('hidden');
+
+      const kg = unit === 'lbs' ? weight * 0.453592 : weight;
+      const rer = 70 * Math.pow(kg, 0.75);
+      const factor = getFactor(pet, stage, neuter, activity);
+      const der = rer * factor;
+
+      let foodBlock = '<p class="text-xs text-gray-500 dark:text-gray-400">Enter your food’s exact kcal/kg, kcal/cup, or kcal/can from the bag or tin to estimate daily feeding portions.</p>';
+      if (Number.isFinite(densityVal) && densityVal > 0) {
+        if (densityUnit === 'kcal_kg') {
+          const grams = (der / densityVal) * 1000;
+          foodBlock = `<div class="p-3 rounded-xl bg-[#E8EFE6] dark:bg-[#24302A] text-sm"><strong>Estimated Food Amount:</strong> ~${Math.round(grams)} g/day (based on ${densityVal} kcal/kg)</div>`;
+        } else if (densityUnit === 'kcal_cup') {
+          const cups = der / densityVal;
+          foodBlock = `<div class="p-3 rounded-xl bg-[#E8EFE6] dark:bg-[#24302A] text-sm"><strong>Estimated Food Amount:</strong> ~${cups.toFixed(2)} cups/day (based on ${densityVal} kcal/cup)</div>`;
+        } else if (densityUnit === 'kcal_can') {
+          const cans = der / densityVal;
+          foodBlock = `<div class="p-3 rounded-xl bg-[#E8EFE6] dark:bg-[#24302A] text-sm"><strong>Estimated Food Amount:</strong> ~${cans.toFixed(2)} cans/day (based on ${densityVal} kcal/can)</div>`;
+        }
+      }
+
+      outputEl.innerHTML = `
+        <div class="space-y-4">
+          <h2 class="text-xl font-bold">Daily Calorie Estimate</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-4 rounded-xl bg-[#FAF8F5] dark:bg-[#18201C] border border-[#E2E8E0] dark:border-[#2E3C35]">
+              <p class="text-xs text-gray-500 dark:text-gray-400">Resting Energy (RER)</p>
+              <p class="text-2xl font-extrabold">${Math.round(rer)} kcal/day</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#E8EFE6] dark:bg-[#24302A] border border-[#C8DAC4] dark:border-[#36493E]">
+              <p class="text-xs text-[#3B6447] dark:text-[#9BC4A6] font-semibold">Target Daily Energy (DER)</p>
+              <p class="text-2xl font-extrabold text-[#3B6447] dark:text-[#9BC4A6]">~${Math.round(der)} kcal/day</p>
+            </div>
+          </div>
+          <p class="text-xs text-gray-600 dark:text-gray-300">
+            Weight used: ${kg.toFixed(1)} kg · Life-stage/activity multiplier: ${factor}×
+          </p>
+          ${foodBlock}
+          <p class="text-xs text-gray-500 dark:text-gray-400 border-t border-[#E2E8E0] dark:border-[#2E3C35] pt-3">
+            <strong>Important:</strong> Treats, chews, and toppers count toward your pet’s total daily calories (typically keep treats under 10%). These are starting estimates—ask your vet to tailor portions to your pet’s body condition score.
+          </p>
+        </div>
+      `;
+    });
+  })();
 </script>

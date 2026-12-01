@@ -9,8 +9,8 @@ export async function GET() {
     <item>
       <title><![CDATA[${a.data.title}]]></title>
       <link>${SITE_CONFIG.siteUrl}/articles/${a.id}</link>
-      <description><![CDATA[${a.data.description}]]></description>
-      <pubDate>${new Date(a.data.updatedAt).toUTCString()}</pubDate>
+      <description><![CDATA[${a.data.excerpt}]]></description>
+      <pubDate>${new Date(a.data.lastUpdated).toUTCString()}</pubDate>
     </item>`
     )
     .join('');
