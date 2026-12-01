@@ -1,0 +1,22 @@
+---
+---
+<div class="max-w-2xl mx-auto">
+  <div id="pagefind-search" class="w-full"></div>
+</div>
+
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.PagefindUI) {
+      new window.PagefindUI({
+        element: '#pagefind-search',
+        showSubResults: true,
+        showImages: false,
+        translations: {
+          placeholder: "What's your pet's problem? (e.g. scratching, litter box, vomiting)",
+        },
+      });
+    }
+  });
+</script>

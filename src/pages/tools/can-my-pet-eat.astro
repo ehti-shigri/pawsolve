@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import foods from '../../data/foods.json';
+import { SITE_CONFIG } from '../../config/site';
+---
+
+<BaseLayout title={`Can My Dog or Cat Eat X? – ${SITE_CONFIG.brandName}`}>
+  <h1 class="text-3xl md:text-4xl font-extrabold mb-3">Can My Dog or Cat Eat X?</h1>
+  <p class="text-gray-600 dark:text-gray-300 mb-6">
+    Check 30 common human foods. General information only—if your pet ate something toxic, call your vet immediately.
+  </p>
+
+  <input
+    id="food-search"
+    type="search"
+    placeholder="Search a food (e.g., chocolate, blueberries, garlic)..."
+    class="w-full max-w-lg px-4 py-3 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-white dark:bg-[#202A25] mb-6"
+  />
+
+  <div id="food-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {foods.map((food) => (
+      <div
+        data-name={food.name.toLowerCase()}
+        class="food-item rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5"
+      >
+        <h2 class="text-lg font-bold mb-2">{food.name}</h2>
+        <div class="flex flex-wrap gap-2 text-xs font-semibold mb-2">
+          <span class="px-2.5 py-1 rounded-full bg-[#E8EFE6] dark:bg-[#2C3A32]">🐶 Dog: {food.dog}</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#E8EFE6] dark:bg-[#2C3A32]">🐱 Cat: {food.cat}</span>
+        </div>
+        <p class="text-sm text-gray-600 dark:text-gray-300">{food.note}</p>
+      </div>
+    ))}
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  document.getElementById('food-search')?.addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase().trim();
+    document.querySelectorAll('.food-item').forEach((el) => {
+      const name = el.getAttribute('data-name') || '';
+      el.classList.toggle('hidden', !name.includes(q));
+    });
+  });
+</script>

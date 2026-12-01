@@ -1,0 +1,96 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE_CONFIG } from '../../config/site';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((article) => ({
+    params: { id: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const isEmergency = article.data.category === 'Emergency & First Aid' || article.data.severity === 'critical';
+const canonical = new URL(`/articles/${article.id}`, SITE_CONFIG.siteUrl).toString();
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.data.title,
+    description: article.data.description,
+    dateModified: article.data.updatedAt,
+    publisher: { '@type': 'Organization', name: SITE_CONFIG.brandName },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_CONFIG.siteUrl },
+      { '@type': 'ListItem', position: 2, name: article.data.category, item: canonical },
+    ],
+  },
+  ...(article.data.faqs
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: article.data.faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+          })),
+        },
+      ]
+    : []),
+];
+---
+
+<BaseLayout title={`${article.data.title} – ${SITE_CONFIG.brandName}`} description={article.data.description} canonical={canonical} jsonLd={jsonLd}>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <article class="lg:col-span-8" data-pagefind-body>
+      <nav class="text-sm text-gray-500 dark:text-gray-400 mb-3">
+        <a href="/" class="hover:underline">Home</a> / <span>{article.data.category}</span>
+      </nav>
+
+      <h1 class="text-3xl md:text-4xl font-extrabold mb-3">{article.data.title}</h1>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        Updated {article.data.updatedAt} · {article.data.region} · {article.data.pet === 'dog' ? '🐶 Dog' : '🐱 Cat'}
+      </p>
+
+      <!-- Quick Answer Box (No ads above this) -->
+      <div class="rounded-2xl bg-[#E8EFE6] dark:bg-[#24302A] border border-[#C8DAC4] dark:border-[#36493E] p-5 mb-8">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#3B6447] dark:text-[#9BC4A6] mb-1">Quick Answer</p>
+        <p class="text-[17px] font-medium">{article.data.quickAnswer}</p>
+      </div>
+
+      <div id="article-body" class="prose-pawsolve">
+        <Content />
+      </div>
+
+      {!isEmergency && (
+        <AdSlot slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_4} format="auto" />
+      )}
+    </article>
+
+    <aside class="lg:col-span-4">
+      <div class="sticky top-24 space-y-6">
+        {!isEmergency && (
+          <AdSlot slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_3} format="rectangle" />
+        )}
+        <div class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5">
+          <h2 class="text-lg font-bold mb-2">Free Pet Tools</h2>
+          <ul class="space-y-2 text-sm">
+            <li><a href="/tools/can-my-pet-eat" class="text-[#4A7C59] hover:underline">🍎 Can my dog/cat eat X?</a></li>
+            <li><a href="/tools/pet-age-calculator" class="text-[#4A7C59] hover:underline">🎂 Pet Age Calculator</a></li>
+            <li><a href="/tools/daily-food-calculator" class="text-[#4A7C59] hover:underline">🥣 Daily Food Calculator</a></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

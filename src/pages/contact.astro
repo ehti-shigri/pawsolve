@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+<BaseLayout title={`Contact – ${SITE_CONFIG.brandName}`}>
+  <div class="max-w-xl">
+    <h1 class="text-3xl font-extrabold mb-3">Contact Us</h1>
+    <p class="text-gray-600 dark:text-gray-300 mb-6">
+      Have a question, feedback, or a pet topic you'd like us to cover? Send us a message below.
+    </p>
+    <form action={SITE_CONFIG.formspreeEndpoint} method="POST" class="space-y-4 rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-6">
+      <div>
+        <label class="block text-sm font-semibold mb-1" for="name">Name</label>
+        <input id="name" name="name" type="text" required class="w-full px-3 py-2 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]" />
+      </div>
+      <div>
+        <label class="block text-sm font-semibold mb-1" for="email">Email</label>
+        <input id="email" name="email" type="email" required class="w-full px-3 py-2 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]" />
+      </div>
+      <div>
+        <label class="block text-sm font-semibold mb-1" for="message">Message</label>
+        <textarea id="message" name="message" rows="4" required class="w-full px-3 py-2 rounded-xl border border-[#DCE3DA] dark:border-[#34423B] bg-[#FAF8F5] dark:bg-[#18201C]"></textarea>
+      </div>
+      <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#4A7C59] text-white font-semibold hover:bg-[#3B6447] transition">
+        Send Message
+      </button>
+    </form>
+  </div>
+</BaseLayout>

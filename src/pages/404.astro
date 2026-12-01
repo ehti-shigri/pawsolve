@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+<BaseLayout title={`Page Not Found – ${SITE_CONFIG.brandName}`}>
+  <div class="text-center py-16">
+    <h1 class="text-5xl font-extrabold mb-3">404</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-300 mb-6">Sorry, we couldn't find that page.</p>
+    <a href="/" class="px-5 py-2.5 rounded-xl bg-[#4A7C59] text-white font-semibold hover:bg-[#3B6447] transition">
+      Back to Home
+    </a>
+  </div>
+</BaseLayout>

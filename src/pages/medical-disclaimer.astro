@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+<BaseLayout title={`Medical Disclaimer – ${SITE_CONFIG.brandName}`}>
+  <article class="prose-pawsolve max-w-3xl">
+    <h1 class="text-3xl font-extrabold mb-4">Medical Disclaimer</h1>
+    <p>This is general information, not a substitute for professional veterinary advice. Always consult a licensed veterinarian regarding your pet's health, diagnosis, or treatment.</p>
+  </article>
+</BaseLayout>

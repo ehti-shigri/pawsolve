@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-size: 17px;
+  }
+
+  body {
+    @apply bg-[#FAF8F5] text-[#2C3531] dark:bg-[#18201C] dark:text-[#EAEFEA] antialiased leading-relaxed;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-bold tracking-tight text-[#1E2622] dark:text-[#F4F7F4];
+  }
+}
+
+.prose-pawsolve h2 {
+  @apply text-2xl font-bold mt-8 mb-3 text-[#2C3531] dark:text-[#EAEFEA];
+}
+.prose-pawsolve h3 {
+  @apply text-xl font-semibold mt-6 mb-2;
+}
+.prose-pawsolve p {
+  @apply mb-4 text-[17px] md:text-[18px] leading-relaxed;
+}
+.prose-pawsolve ul, .prose-pawsolve ol {
+  @apply mb-4 pl-6 space-y-2;
+}
+.prose-pawsolve ul {
+  @apply list-disc;
+}
+.prose-pawsolve ol {
+  @apply list-decimal;
+}
+.prose-pawsolve table {
+  @apply w-full border-collapse my-6 text-left rounded-xl overflow-hidden shadow-sm;
+}
+.prose-pawsolve th {
+  @apply bg-[#E8EFE6] dark:bg-[#24302A] p-3 font-semibold;
+}
+.prose-pawsolve td {
+  @apply p-3 border-t border-[#E2E8E0] dark:border-[#2E3C35];
+}

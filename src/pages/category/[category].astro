@@ -1,0 +1,74 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../config/site';
+
+function slugify(cat: string) {
+  return cat.toLowerCase().replace(/&/g, '').replace(/\s+/g, '-').replace(/--+/g, '-');
+}
+
+export async function getStaticPaths() {
+  const slugifyFn = (cat: string) =>
+    cat.toLowerCase().replace(/&/g, '').replace(/\s+/g, '-').replace(/--+/g, '-');
+
+  return SITE_CONFIG.categories.map((category) => ({
+    params: { category: slugifyFn(category) },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const allArticles = await getCollection('articles');
+const articles = allArticles.filter((a) => a.data.category === category);
+---
+
+<BaseLayout title={`${category} Guides – ${SITE_CONFIG.brandName}`}>
+  <div class="mb-8">
+    <nav class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+      <a href="/" class="hover:underline">Home</a> / <span>{category}</span>
+    </nav>
+    <h1 class="text-3xl md:text-4xl font-extrabold mb-3">{category}</h1>
+    <div class="inline-flex rounded-xl bg-white dark:bg-[#202A25] p-1 border border-[#DCE3DA] dark:border-[#34423B]">
+      <button data-pet-filter="all" class="cat-toggle px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#4A7C59] text-white">All</button>
+      <button data-pet-filter="dog" class="cat-toggle px-4 py-1.5 rounded-lg text-sm font-semibold">🐶 Dogs</button>
+      <button data-pet-filter="cat" class="cat-toggle px-4 py-1.5 rounded-lg text-sm font-semibold">🐱 Cats</button>
+    </div>
+  </div>
+
+  {articles.length === 0 ? (
+    <div class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-6">
+      <p class="mb-3">We are expanding our {category} library. In the meantime, try searching or explore all 12 popular guides on the homepage.</p>
+      <a href="/" class="text-[#4A7C59] font-semibold hover:underline">← Back to Home</a>
+    </div>
+  ) : (
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {articles.map((article) => (
+        <a
+          href={`/articles/${article.id}`}
+          data-pet={article.data.pet}
+          class="cat-card block rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition"
+        >
+          <span class="text-xs font-semibold uppercase text-[#3B6447] dark:text-[#9BC4A6]">
+            {article.data.pet === 'dog' ? '🐶 Dog' : '🐱 Cat'}
+          </span>
+          <h2 class="text-xl font-bold mt-1 mb-2">{article.data.title}</h2>
+          <p class="text-sm text-gray-600 dark:text-gray-300">{article.data.description}</p>
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>
+
+<script is:inline>
+  document.querySelectorAll('.cat-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.getAttribute('data-pet-filter');
+      document.querySelectorAll('.cat-toggle').forEach((b) => b.classList.remove('bg-[#4A7C59]', 'text-white'));
+      btn.classList.add('bg-[#4A7C59]', 'text-white');
+      document.querySelectorAll('.cat-card').forEach((card) => {
+        const pet = card.getAttribute('data-pet');
+        card.classList.toggle('hidden', filter !== 'all' && pet !== filter);
+      });
+    });
+  });
+</script>

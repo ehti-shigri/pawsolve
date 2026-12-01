@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+<BaseLayout title={`Affiliate Disclosure – ${SITE_CONFIG.brandName}`}>
+  <article class="prose-pawsolve max-w-3xl">
+    <h1 class="text-3xl font-extrabold mb-4">Affiliate Disclosure</h1>
+    <p>{SITE_CONFIG.brandName} may earn a small commission from qualifying purchases made through clearly marked partner links, at no extra cost to you.</p>
+  </article>
+</BaseLayout>

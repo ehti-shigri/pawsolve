@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+<BaseLayout title={`About – ${SITE_CONFIG.brandName}`}>
+  <article class="prose-pawsolve max-w-3xl">
+    <h1 class="text-3xl font-extrabold mb-4">About {SITE_CONFIG.brandName}</h1>
+    <p>{SITE_CONFIG.brandName} is a practical, calm problem-solver for dog and cat owners in the US and UK. When your pet is scratching, skipping meals, or avoiding the litter box, you need clear, structured answers without panic.</p>
+    <p>Every guide on {SITE_CONFIG.brandName} follows a consistent structure: a Quick Answer, Emergency Red Flags, Step-by-Step Solutions, Safe Home Remedies vs. What to Avoid, and Typical Vet Costs in both US Dollars ($) and UK Pounds (£).</p>
+  </article>
+</BaseLayout>

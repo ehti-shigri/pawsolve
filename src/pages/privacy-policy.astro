@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+<BaseLayout title={`Privacy Policy – ${SITE_CONFIG.brandName}`}>
+  <article class="prose-pawsolve max-w-3xl">
+    <h1 class="text-3xl font-extrabold mb-4">Privacy Policy</h1>
+    <p>{SITE_CONFIG.brandName} respects your privacy. We only collect information you voluntarily submit (such as via our contact form) and essential technical data required to operate the website.</p>
+    <p>Optional analytics and advertising cookies are only loaded if you grant consent via our cookie banner.</p>
+  </article>
+</BaseLayout>

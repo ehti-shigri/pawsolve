@@ -1,0 +1,72 @@
+---
+---
+<div
+  id="cookie-banner"
+  class="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-50 hidden rounded-2xl bg-white dark:bg-[#222B26] border border-[#DCE3DA] dark:border-[#34423B] shadow-xl p-5"
+  role="dialog"
+  aria-label="Cookie consent"
+>
+  <h2 class="text-base font-bold mb-1">Your privacy choices</h2>
+  <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+    We use essential cookies to keep this site working, and optional cookies for analytics and ads (UK/US compliance).
+  </p>
+  <div id="cookie-manage-panel" class="hidden mb-4 p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#18201C] text-sm space-y-2">
+    <label class="flex items-center gap-2">
+      <input type="checkbox" checked disabled class="rounded" />
+      <span>Essential cookies (always active)</span>
+    </label>
+    <label class="flex items-center gap-2 cursor-pointer">
+      <input type="checkbox" id="consent-ads" class="rounded" />
+      <span>Advertising &amp; Analytics cookies</span>
+    </label>
+  </div>
+  <!-- Placeholder for Google-certified CMP script (e.g. Funding Choices) -->
+  <div class="flex flex-wrap gap-2">
+    <button id="cookie-accept" class="px-4 py-2 rounded-xl bg-[#4A7C59] text-white text-sm font-semibold hover:bg-[#3B6447] transition">
+      Accept All
+    </button>
+    <button id="cookie-reject" class="px-4 py-2 rounded-xl bg-[#EAEFEA] dark:bg-[#2F3B35] text-sm font-semibold hover:opacity-90 transition">
+      Reject All
+    </button>
+    <button id="cookie-manage" class="px-3 py-2 rounded-xl text-sm underline text-gray-600 dark:text-gray-300">
+      Manage
+    </button>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const KEY = 'pawsolve_consent';
+    const banner = document.getElementById('cookie-banner');
+    const managePanel = document.getElementById('cookie-manage-panel');
+    const adsCheckbox = document.getElementById('consent-ads');
+
+    function applyConsent(status) {
+      localStorage.setItem(KEY, status);
+      if (banner) banner.classList.add('hidden');
+      window.dispatchEvent(new CustomEvent('pawsolve:consent', { detail: { status } }));
+      if (status === 'accepted' && window.adsbygoogle && Array.isArray(window.adsbygoogle)) {
+        try {
+          document.querySelectorAll('ins.adsbygoogle').forEach(() => {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          });
+        } catch {}
+      }
+    }
+
+    const saved = localStorage.getItem(KEY);
+    if (!saved && banner) {
+      banner.classList.remove('hidden');
+    }
+
+    document.getElementById('cookie-accept')?.addEventListener('click', () => applyConsent('accepted'));
+    document.getElementById('cookie-reject')?.addEventListener('click', () => applyConsent('rejected'));
+    document.getElementById('cookie-manage')?.addEventListener('click', () => {
+      if (managePanel?.classList.contains('hidden')) {
+        managePanel.classList.remove('hidden');
+      } else {
+        applyConsent(adsCheckbox?.checked ? 'accepted' : 'rejected');
+      }
+    });
+  })();
+</script>

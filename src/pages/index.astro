@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchBar from '../components/SearchBar.astro';
+import EmergencyBanner from '../components/EmergencyBanner.astro';
+import { SITE_CONFIG } from '../config/site';
+
+const articles = await getCollection('articles');
+const sorted = [...articles].sort(
+  (a, b) => new Date(b.data.updatedAt).getTime() - new Date(a.data.updatedAt).getTime()
+);
+---
+
+<BaseLayout title={`${SITE_CONFIG.brandName} – What's Your Pet's Problem?`} description={SITE_CONFIG.tagline}>
+  <EmergencyBanner />
+
+  <section class="text-center py-8 md:py-12 rounded-3xl bg-[#F0ECE4] dark:bg-[#202A25] px-6 mb-10 border border-[#E2E8E0] dark:border-[#2E3C35]">
+    <h1 class="text-3xl md:text-5xl font-extrabold mb-3">What's your pet's problem?</h1>
+    <p class="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto mb-6">
+      Calm, vet-informed step-by-step guides for dog and cat owners in the US &amp; UK.
+    </p>
+    <SearchBar />
+
+    <div class="mt-6 inline-flex rounded-xl bg-white dark:bg-[#18201C] p-1 border border-[#DCE3DA] dark:border-[#34423B]" role="group" aria-label="Filter by pet">
+      <button data-pet-filter="all" class="pet-toggle px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#4A7C59] text-white">All Pets</button>
+      <button data-pet-filter="dog" class="pet-toggle px-4 py-1.5 rounded-lg text-sm font-semibold">🐶 Dogs</button>
+      <button data-pet-filter="cat" class="pet-toggle px-4 py-1.5 rounded-lg text-sm font-semibold">🐱 Cats</button>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="text-2xl font-bold mb-4">12 Popular Problems</h2>
+    <div id="problem-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {sorted.slice(0, 12).map((article) => (
+        <a
+          href={`/articles/${article.id}`}
+          data-pet={article.data.pet}
+          class="problem-card block rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition"
+        >
+          <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wide mb-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#E8EFE6] dark:bg-[#2C3A32] text-[#3B6447] dark:text-[#9BC4A6]">
+              {article.data.pet === 'dog' ? '🐶 Dog' : '🐱 Cat'} · {article.data.category}
+            </span>
+          </div>
+          <h3 class="text-lg font-bold mb-1.5">{article.data.title}</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2">{article.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="text-2xl font-bold mb-4">Free Pet Care Tools</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <a href="/tools/can-my-pet-eat" class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition">
+        <h3 class="text-lg font-bold mb-1">🍎 Can My Dog/Cat Eat X?</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-300">Instant safety checker for 30 common human foods.</p>
+      </a>
+      <a href="/tools/pet-age-calculator" class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition">
+        <h3 class="text-lg font-bold mb-1">🎂 Pet Age Calculator</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-300">Convert dog and cat years into human-equivalent age.</p>
+      </a>
+      <a href="/tools/daily-food-calculator" class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-5 hover:shadow-md transition">
+        <h3 class="text-lg font-bold mb-1">🥣 Daily Food Calculator</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-300">Estimate daily calorie needs by weight and activity.</p>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  document.querySelectorAll('.pet-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.getAttribute('data-pet-filter');
+      document.querySelectorAll('.pet-toggle').forEach((b) => {
+        b.classList.remove('bg-[#4A7C59]', 'text-white');
+      });
+      btn.classList.add('bg-[#4A7C59]', 'text-white');
+      document.querySelectorAll('.problem-card').forEach((card) => {
+        const pet = card.getAttribute('data-pet');
+        card.classList.toggle('hidden', filter !== 'all' && pet !== filter);
+      });
+    });
+  });
+</script>

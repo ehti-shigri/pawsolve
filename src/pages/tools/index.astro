@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../config/site';
+---
+
+<BaseLayout title={`Free Pet Care Tools – ${SITE_CONFIG.brandName}`}>
+  <h1 class="text-3xl md:text-4xl font-extrabold mb-3">Free Pet Care Tools</h1>
+  <p class="text-gray-600 dark:text-gray-300 mb-8">Quick, practical calculators and safety checkers for dog and cat owners.</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <a href="/tools/can-my-pet-eat" class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-6 hover:shadow-md transition">
+      <h2 class="text-xl font-bold mb-2">🍎 Can My Dog/Cat Eat X?</h2>
+      <p class="text-sm text-gray-600 dark:text-gray-300">Search 30 common human foods to see if they are safe, caution, or toxic.</p>
+    </a>
+    <a href="/tools/pet-age-calculator" class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-6 hover:shadow-md transition">
+      <h2 class="text-xl font-bold mb-2">🎂 Pet Age Calculator</h2>
+      <p class="text-sm text-gray-600 dark:text-gray-300">Convert your dog or cat's age into human-equivalent years.</p>
+    </a>
+    <a href="/tools/daily-food-calculator" class="rounded-2xl bg-white dark:bg-[#202A25] border border-[#E2E8E0] dark:border-[#2E3C35] p-6 hover:shadow-md transition">
+      <h2 class="text-xl font-bold mb-2">🥣 Daily Food Calculator</h2>
+      <p class="text-sm text-gray-600 dark:text-gray-300">Estimate daily calorie needs based on weight and activity level.</p>
+    </a>
+  </div>
+</BaseLayout>

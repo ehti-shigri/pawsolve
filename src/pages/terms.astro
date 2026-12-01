@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+<BaseLayout title={`Terms of Use – ${SITE_CONFIG.brandName}`}>
+  <article class="prose-pawsolve max-w-3xl">
+    <h1 class="text-3xl font-extrabold mb-4">Terms of Use</h1>
+    <p>By using {SITE_CONFIG.brandName}, you agree that all content is provided for general informational purposes only and does not constitute veterinary medical advice.</p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,49 @@
+---
+import { SITE_CONFIG } from '../config/site';
+---
+
+<footer class="mt-16 border-t border-[#E2E8E0] dark:border-[#2E3C35] bg-[#F2EFE9] dark:bg-[#141B17]">
+  <div class="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+    <div>
+      <p class="text-lg font-bold text-[#3B6447] dark:text-[#8FB89B] mb-2">🐾 {SITE_CONFIG.brandName}</p>
+      <p class="text-gray-600 dark:text-gray-400">{SITE_CONFIG.tagline}</p>
+    </div>
+
+    <div>
+      <p class="font-semibold mb-2">Categories</p>
+      <ul class="space-y-1 text-gray-600 dark:text-gray-400">
+        <li><a href="/category/health" class="hover:underline">Health</a></li>
+        <li><a href="/category/behavior" class="hover:underline">Behavior</a></li>
+        <li><a href="/category/training" class="hover:underline">Training</a></li>
+        <li><a href="/category/nutrition" class="hover:underline">Nutrition</a></li>
+        <li><a href="/category/emergency-first-aid" class="hover:underline">Emergency &amp; First Aid</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="font-semibold mb-2">Free Tools</p>
+      <ul class="space-y-1 text-gray-600 dark:text-gray-400">
+        <li><a href="/tools/can-my-pet-eat" class="hover:underline">Can my dog/cat eat X?</a></li>
+        <li><a href="/tools/pet-age-calculator" class="hover:underline">Pet Age Calculator</a></li>
+        <li><a href="/tools/daily-food-calculator" class="hover:underline">Daily Food Calculator</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="font-semibold mb-2">Policies &amp; Info</p>
+      <ul class="space-y-1 text-gray-600 dark:text-gray-400">
+        <li><a href="/about" class="hover:underline">About</a></li>
+        <li><a href="/contact" class="hover:underline">Contact</a></li>
+        <li><a href="/editorial-policy" class="hover:underline">Editorial Policy</a></li>
+        <li><a href="/medical-disclaimer" class="hover:underline">Medical Disclaimer</a></li>
+        <li><a href="/privacy-policy" class="hover:underline">Privacy Policy</a></li>
+        <li><a href="/cookie-policy" class="hover:underline">Cookie Policy</a></li>
+        <li><a href="/terms" class="hover:underline">Terms</a></li>
+        <li><a href="/affiliate-disclosure" class="hover:underline">Affiliate Disclosure</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-[#E2E8E0] dark:border-[#2E3C35] py-4 text-center text-xs text-gray-500 dark:text-gray-400">
+    © {new Date().getFullYear()} {SITE_CONFIG.brandName}. General pet care information, not a substitute for veterinary advice.
+  </div>
+</footer>
